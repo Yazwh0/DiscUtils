@@ -80,7 +80,9 @@ internal class FatFileStream : SparseStream
     {
         try
         {
-            if (disposing && _dir.FileSystem.CanWrite)
+            // only after writing: an access time alone isn't worth writing the directory entry back, as
+            // something else may be changing the same image (see Directory.OpenFile)
+            if (disposing && _dir.FileSystem.CanWrite && didWrite)
             {
                 var now = _dir.FileSystem.ConvertFromUtc(DateTime.UtcNow);
 

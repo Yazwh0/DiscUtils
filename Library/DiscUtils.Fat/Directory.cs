@@ -250,7 +250,13 @@ public class Directory : IDisposable
                 stream.SetLength(0);
             }
 
-            HandleAccessed(false);
+            // Reading doesn't touch the disk. Something else may be writing to the same image (BitMagic's
+            // emulated X16 does, through its own DOS), and writing an access time back through our cached
+            // copy of the directory would wipe out its changes.
+            if (fileAccess != FileAccess.Read)
+            {
+                HandleAccessed(false);
+            }
 
             return stream;
         }
